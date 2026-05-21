@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>怒りの裏側を知る — 親のための気づきゲーム</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{color-scheme:light only;background:#f4f0fa;color:#1a1030;font-family:'Hiragino Sans','Meiryo',sans-serif;min-height:100vh}
+.screen{display:none;flex-direction:column;align-items:center;min-height:100vh;padding-bottom:48px}
+.screen.active{display:flex}
+
+/* ── TITLE ── */
+#title-screen{background:linear-gradient(160deg,#4a1d96 0%,#6d28d9 60%,#7c3aed 100%);justify-content:center;padding:48px 24px;text-align:center}
+.title-cat{font-size:72px;margin-bottom:12px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.title-badge{display:inline-block;background:rgba(255,255,255,.18);color:#f0e8ff;font-size:11px;font-weight:700;letter-spacing:2px;padding:5px 16px;border-radius:20px;margin-bottom:18px;border:1px solid rgba(255,255,255,.3)}
+.title-h1{font-size:24px;font-weight:700;color:#ffffff;line-height:1.5;margin-bottom:10px}
+.title-sub{font-size:14px;color:#ddd6fe;line-height:1.8;margin-bottom:36px;max-width:320px;margin-left:auto;margin-right:auto}
+.btn-white{background:#ffffff;color:#6d28d9;border:none;padding:15px 40px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;width:100%;max-width:300px;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.btn-white:active{opacity:.9}
+.title-note{font-size:12px;color:#c4b5fd;margin-top:16px;max-width:280px;line-height:1.6}
+
+/* ── SELECT ── */
+#select-screen{background:#f4f0fa;padding-top:0}
+.page-header{width:100%;background:#6d28d9;padding:20px 20px 22px;text-align:center}
+.page-header-title{font-size:17px;font-weight:700;color:#ffffff;margin-bottom:4px}
+.page-header-sub{font-size:13px;color:#ddd6fe}
+.select-body{padding:20px 16px;width:100%;max-width:500px}
+.select-label{font-size:13px;color:#6b5f82;margin-bottom:14px;text-align:center;font-weight:500}
+.scene-card{background:#ffffff;border-radius:14px;padding:16px 18px;margin-bottom:11px;cursor:pointer;display:flex;align-items:center;gap:14px;border:2px solid #e5dff5;transition:border-color .15s,box-shadow .15s}
+.scene-card:hover{border-color:#7c3aed;box-shadow:0 2px 12px rgba(124,58,237,.15)}
+.scene-card:active{background:#faf5ff}
+.scene-icon{font-size:30px;flex-shrink:0}
+.scene-info{flex:1}
+.scene-title{font-size:15px;font-weight:700;color:#1a1030;margin-bottom:3px}
+.scene-trigger{font-size:13px;color:#6b5f82;line-height:1.5}
+.scene-arrow{font-size:20px;color:#9f80d4;font-weight:700}
+
+/* ── GAME ── */
+#game-screen{background:#f4f0fa;padding-top:0;align-items:stretch}
+.game-top{background:#6d28d9;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.back-btn{background:none;border:none;color:#ddd6fe;font-size:22px;cursor:pointer;padding:2px 8px;line-height:1;font-weight:700}
+.back-btn:active{opacity:.7}
+.game-title-bar{flex:1;font-size:13px;font-weight:700;color:#ffffff}
+.progress-wrap{width:100%;height:5px;background:#e5dff5}
+.progress-fill{height:5px;background:#7c3aed;transition:width .4s}
+.scene-area{padding:16px;display:flex;flex-direction:column;gap:14px}
+
+/* Situation */
+.situation-box{background:#fffbf0;border-left:4px solid #d97706;border-radius:0 12px 12px 0;padding:16px}
+.situation-label{font-size:11px;font-weight:700;color:#b45309;letter-spacing:1px;margin-bottom:7px}
+.situation-text{font-size:15px;color:#1a1030;line-height:1.75}
+
+/* Prompt / choices */
+.prompt-box{background:#ffffff;border-radius:14px;padding:16px;border:1.5px solid #e5dff5;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.prompt-q{font-size:15px;font-weight:700;color:#1a1030;margin-bottom:14px;line-height:1.6}
+.choices-list{display:flex;flex-direction:column;gap:9px}
+.choice-btn{background:#faf5ff;border:1.5px solid #c4b5fd;border-radius:12px;padding:14px 16px;text-align:left;color:#1a1030;font-size:14px;cursor:pointer;line-height:1.5;font-family:inherit;transition:all .15s}
+.choice-btn:hover{background:#ede9fe;border-color:#7c3aed;color:#3b0764}
+.choice-btn:active{background:#ddd6fe}
+
+/* Feedback */
+.feedback-box{background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1.5px solid #86efac}
+.feedback-nyaro{font-size:11px;font-weight:700;color:#166534;letter-spacing:.5px;margin-bottom:6px}
+.feedback-text{font-size:14px;color:#14532d;line-height:1.7}
+
+/* Anger meter */
+.meter-box{background:#ffffff;border-radius:14px;padding:16px;border:1.5px solid #e5dff5;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.meter-q{font-size:15px;font-weight:700;color:#1a1030;margin-bottom:12px;line-height:1.6}
+.meter-track{height:10px;background:#fde8e8;border-radius:5px;overflow:hidden;margin-bottom:10px}
+.meter-fill{height:100%;background:linear-gradient(to right,#fca5a5,#ef4444);border-radius:5px;transition:width .3s}
+.meter-hint{font-size:13px;color:#b91c1c;font-weight:700;margin-bottom:6px}
+.meter-note{font-size:13px;color:#5a5070;line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px solid #f0eafa}
+input[type=range]{width:100%;accent-color:#ef4444;margin:4px 0 8px;cursor:pointer}
+
+/* 怒怨根源 */
+.dkng-section{padding:4px 0}
+.dkng-pre{font-size:14px;color:#4c1d95;line-height:1.75;margin-bottom:18px;background:#faf5ff;border-radius:12px;padding:16px;border:1.5px solid #ddd6fe}
+.dkng-btn{background:#6d28d9;color:#ffffff;border:none;padding:16px 28px;border-radius:50px;font-size:17px;font-weight:700;cursor:pointer;letter-spacing:3px;width:100%;max-width:280px;display:block;margin:0 auto;font-family:inherit;box-shadow:0 4px 16px rgba(109,40,217,.4);animation:glow 2s infinite}
+@keyframes glow{0%,100%{box-shadow:0 4px 16px rgba(109,40,217,.35)}50%{box-shadow:0 4px 24px rgba(109,40,217,.65)}}
+.dkng-btn:active{opacity:.85}
+
+/* Flash */
+.flash-overlay{position:fixed;inset:0;background:rgba(74,29,150,.82);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity .25s}
+.flash-overlay.show{opacity:1;pointer-events:all}
+.flash-word{font-size:44px;font-weight:900;color:#ffffff;letter-spacing:5px;text-shadow:0 0 24px #c4b5fd;animation:zoom .5s ease-out}
+@keyframes zoom{from{transform:scale(2.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Reveal */
+.dual-reveal{display:flex;flex-direction:column;gap:12px}
+.reveal-pov{border-radius:14px;padding:16px}
+.reveal-pov.self{background:#fffbeb;border:2px solid #d97706}
+.reveal-pov.child{background:#eff6ff;border:2px solid #3b82f6}
+.pov-label{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.pov-label.self{color:#92400e}
+.pov-label.child{color:#1e40af}
+.pov-emotion-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pov-big-emotion{font-size:34px}
+.pov-emotion-name{font-size:16px;font-weight:700;color:#1a1030}
+.reveal-pov.self .pov-detail{font-size:13px;color:#78350f;line-height:1.75}
+.reveal-pov.child .pov-detail{font-size:13px;color:#1e3a5f;line-height:1.75}
+
+/* Alt */
+.alt-box{background:#f0fdf4;border-radius:14px;padding:16px;border:2px solid #4ade80}
+.alt-label{font-size:12px;font-weight:700;color:#166534;letter-spacing:.5px;margin-bottom:12px}
+.alt-bubble{background:#ffffff;border-radius:10px;padding:12px 14px;margin-bottom:9px;font-size:14px;color:#1a1030;line-height:1.6;border-left:3px solid #22c55e}
+.alt-note{font-size:13px;color:#166534;line-height:1.65;margin-top:8px;padding-top:8px;border-top:1px solid #bbf7d0}
+
+/* Insight */
+.insight-card{background:#ffffff;border-radius:14px;padding:20px;border:2px solid #7c3aed;box-shadow:0 2px 12px rgba(124,58,237,.12)}
+.insight-star{font-size:38px;text-align:center;margin-bottom:10px}
+.insight-title{font-size:17px;font-weight:700;color:#3b0764;text-align:center;margin-bottom:12px}
+.insight-body{font-size:14px;color:#1a1030;line-height:1.8}
+.insight-quote{background:#faf5ff;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14px;color:#4c1d95;line-height:1.7;border-left:4px solid #7c3aed;font-weight:500}
+
+/* Buttons */
+.btn-primary{background:#7c3aed;color:#ffffff;border:none;padding:15px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;width:100%;font-family:inherit;box-shadow:0 2px 10px rgba(124,58,237,.3)}
+.btn-primary:active{opacity:.87}
+.btn-secondary{background:#ffffff;color:#5b21b6;border:2.5px solid #7c3aed;padding:14px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;width:100%;font-family:inherit}
+.btn-secondary:active{background:#faf5ff}
+
+/* ── SUMMARY ── */
+#summary-screen{background:#f4f0fa;padding:28px 16px 48px;align-items:center}
+.sum-top{text-align:center;margin-bottom:24px}
+.sum-star{font-size:56px}
+.sum-h{font-size:21px;font-weight:700;color:#1a1030;margin:10px 0 5px}
+.sum-scname{font-size:14px;color:#6b5f82;font-weight:500}
+.sum-cards{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.sum-card{background:#ffffff;border-radius:12px;padding:14px 16px;border:1.5px solid #e5dff5;display:flex;align-items:flex-start;gap:12px;box-shadow:0 1px 5px rgba(0,0,0,.05)}
+.sum-emoji{font-size:22px;flex-shrink:0;margin-top:1px}
+.sum-label{font-size:11px;font-weight:700;color:#6d28d9;margin-bottom:4px;letter-spacing:.5px}
+.sum-text{font-size:14px;color:#1a1030;line-height:1.55}
+.final-msg{background:#6d28d9;border-radius:16px;padding:22px;width:100%;max-width:460px;text-align:center;margin-bottom:28px}
+.final-msg-text{font-size:15px;color:#ffffff;line-height:1.9}
+.final-msg-text strong{color:#ddd6fe}
+.sum-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px}
+</style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flash">
+  <div class="flash-word">怒怨根源！</div>
+</div>
+
+<!-- TITLE -->
+<div class="screen active" id="title-screen">
+  <div class="title-cat">🐱‍🔮</div>
+  <div class="title-badge">親のための気づきゲーム</div>
+  <div class="title-h1">怒りの裏側を<br>知っていますか？</div>
+  <div class="title-sub">子供の行動にイライラしたとき、その怒りの奥に何があるのか——一緒に探ってみましょう。</div>
+  <button class="btn-white" onclick="showScreen('select-screen')">はじめる</button>
+  <div class="title-note">🐱 ニャローが怒りの正体を解き明かすお手伝いをします</div>
+</div>
+
+<!-- SELECT -->
+<div class="screen" id="select-screen">
+  <div class="page-header">
+    <div class="page-header-title">どの場面から始めますか？</div>
+    <div class="page-header-sub">あなたが経験したことに近い場面を選んでください</div>
+  </div>
+  <div class="select-body">
+    <div class="select-label">▼ シナリオを選ぶ</div>
+    <div class="scene-card" onclick="startScenario('game')">
+      <div class="scene-icon">🎮</div>
+      <div class="scene-info">
+        <div class="scene-title">ゲームばかりしている</div>
+        <div class="scene-trigger">「何時間やってるの！宿題は？」</div>
+      </div>
+      <div class="scene-arrow">›</div>
+    </div>
+    <div class="scene-card" onclick="startScenario('money')">
+      <div class="scene-icon">💰</div>
+      <div class="scene-info">
+        <div class="scene-title">財布からお金を盗んだ</div>
+        <div class="scene-trigger">「なんでそんなことを…！」</div>
+      </div>
+      <div class="scene-arrow">›</div>
+    </div>
+    <div class="scene-card" onclick="startScenario('school')">
+      <div class="scene-icon">🌙</div>
+      <div class="scene-info">
+        <div class="scene-title">夜更かし・学校に行かない</div>
+        <div class="scene-trigger">「また行かないの？このままでどうするの」</div>
+      </div>
+      <div class="scene-arrow">›</div>
+    </div>
+    <div class="scene-card" onclick="startScenario('sns')">
+      <div class="scene-icon">📱</div>
+      <div class="scene-info">
+        <div class="scene-title">SNSで知らない人とやり取り</div>
+        <div class="scene-trigger">「誰と話してるの！見せなさい」</div>
+      </div>
+      <div class="scene-arrow">›</div>
+    </div>
+    <div class="scene-card" onclick="startScenario('grades')">
+      <div class="scene-icon">📚</div>
+      <div class="scene-info">
+        <div class="scene-title">成績が悪いのに夢だけ大きい</div>
+        <div class="scene-trigger">成績表を見たら胸がドキドキした…</div>
+      </div>
+      <div class="scene-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="game-screen">
+  <div class="game-top">
+    <button class="back-btn" onclick="showScreen('select-screen')">←</button>
+    <div class="game-title-bar" id="game-title-bar">—</div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="scene-area" id="scene-area"></div>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="summary-screen">
+  <div class="sum-top">
+    <div class="sum-star">✨</div>
+    <div class="sum-h">気づきをゲットしました</div>
+    <div class="sum-scname" id="sum-scname">—</div>
+  </div>
+  <div class="sum-cards" id="sum-cards"></div>
+  <div class="final-msg">
+    <div class="final-msg-text" id="sum-final-text"></div>
+  </div>
+  <div class="sum-btns">
+    <button class="btn-primary" onclick="replayCurrent()">🔁 もう一度このシナリオをやる</button>
+    <button class="btn-secondary" onclick="showScreen('select-screen')">📋 別のシナリオを選ぶ</button>
+  </div>
+</div>
+
+<script>
+const SC={
+  game:{title:"🎮 ゲームばかりしている",steps:[
+    {type:"situation",text:"夕方6時。子供が昨日から合計5時間以上ゲームをしています。宿題は手つかず。声をかけても「あとで」と返ってきます。あなたはどんどんイライラしてきました。"},
+    {type:"choice",q:"このとき、あなたはどうしますか？",choices:[
+      {t:"「いつまでやってるの！いい加減にしなさい！」と怒鳴る",k:"shout"},
+      {t:"無言でコントローラーを取り上げる",k:"grab"},
+      {t:"「ちょっと話せる？」と声をかけてみる",k:"talk"},
+      {t:"イライラを抑えながら、もう少し待つ",k:"wait"}
+    ],fb:{shout:"怒鳴ってしまいたくなりますよね。でもその怒りの裏に何があるか、少し立ち止まって見てみましょう。",grab:"行動で示したくなる。でもその衝動の根っこにある感情は何でしょう？",talk:"声をかけようとしていますね。なぜそうしようと思ったのか——自分の気持ちを確認してみましょう。",wait:"抑えながら待っている。その「抑えている感情」の正体は何でしょう？"}},
+    {type:"anger_check",q:"今のあなたの怒りの強さは？",hint:"怒りを感じたとき、それはどこから来ているのでしょう？"},
+    {type:"dkng",pre:"「怒りは二次感情」——怒りの奥に、本当の感情が隠れています。\nいったん立ち止まって、自分の胸の中をのぞいてみましょう。"},
+    {type:"reveal",self:{emotion:"💗",name:"心配・不安",detail:"「目が悪くなったら」「勉強が遅れたら」「依存症になったら」「将来困るのでは」——これが怒りの正体です。怒ったのは、心配しているからです。"},child:{emotion:"😤",name:"夢中・没入",detail:"「楽しい」「もう少しで終わる」「現実を忘れられる」——子供はゲームの中で何かを感じています。なぜそこまで夢中になっているか、考えたことはありますか？"}},
+    {type:"alt",label:"怒りの代わりに、こんな言葉はどうでしょう",lines:["「目が心配だから30分後に一度休憩してほしい」","「何のゲームをしてるの？少し教えてくれる？」","「宿題が終わったらまたやっていいよ。一緒に終わらせようか」"],note:"怒りを「心配している」という一次感情に変えて伝えると、子供の反応が変わることがあります。"},
+    {type:"insight",title:"今日の気づき",body:"ゲームに怒りを感じたとき、その奥にあったのは「子供の健康と将来への心配」でした。\n\n怒りをぶつけるより、「心配している」という気持ちを言葉で伝えるほうが、子供には届きやすくなります。",quote:"「怒っている」のではなく「心配している」と伝えてみましょう。",sum:{me:"将来・健康への心配が「怒り」の形で出た",child:"ゲームに没入している理由が何かある"}}
+  ]},
+  money:{title:"💰 財布からお金を盗んだ",steps:[
+    {type:"situation",text:"財布の中のお金が減っていることに気づきました。子供に聞くと、最初は「知らない」と言い、問い詰めるとしぶしぶ認めました。学校で友達に頼まれたと言います。"},
+    {type:"choice",q:"あなたはどんな感情を感じましたか？（正直に選んでください）",choices:[
+      {t:"激しい怒り——「なんでそんなことをするんだ！」",k:"rage"},
+      {t:"ショックと悲しみ——「この子がそんなことをするなんて」",k:"shock"},
+      {t:"焦りと恐れ——「この先どうなってしまうのか」",k:"fear"},
+      {t:"怒りと悲しみが混ざって、どうしたらいいかわからない",k:"mixed"}
+    ],fb:{rage:"その怒りはとても自然です。でも、怒りの下にある感情にも目を向けてみましょう。",shock:"ショックを受けるのは当然です。「なぜ？」と疑問に思う気持ちの根っこは何でしょう？",fear:"恐れを感じているんですね。子供の将来への不安——それが怒りの正体かもしれません。",mixed:"複数の感情が同時に起きているとき、怒りが一番表面に出やすいものです。"}},
+    {type:"anger_check",q:"今のあなたの動揺・怒りの強さは？",hint:"これほど強く感じるのは、それだけ子供のことを大切に思っているからです。"},
+    {type:"dkng",pre:"「なんでそんなことをするんだ！」という言葉の裏に、本当は何があるのでしょう。\n怒怨根源の術で、自分の心の奥をのぞいてみましょう。"},
+    {type:"reveal",self:{emotion:"😢",name:"心配・悲しみ・無力感",detail:"「なぜ盗んだのか知りたい」「何か困ったことがあったのでは」「なぜ自分に言ってくれなかったのか」「悪い方向に行ってしまわないか」——これらが怒りの正体です。"},child:{emotion:"😰",name:"言えなかった何か",detail:"「友達に断れなかった」「お金が必要な理由があった」「怒られると思って言えなかった」——子供の側にも事情があるかもしれません。まず「なぜ？」を聞ける関係が大事です。"}},
+    {type:"alt",label:"怒りをぶつける前に、こんなアプローチも",lines:["「怒らないから、本当のことを話してくれる？何か困ってたの？」","「お金を取ることはダメだと伝えたい。でもまず理由を聞かせて」","「一人で抱えてたんだね。もっと早く話してくれたらよかったのに」"],note:"「なぜ」を先に聞くことで、子供が話しやすくなります。怒りを先に出すと、子供は口を閉じてしまいます。"},
+    {type:"insight",title:"今日の気づき",body:"お金を盗んだことへの怒りの奥には「なぜそんなことをしたのか」「何か辛いことがあったのでは」という深い心配がありました。\n\n怒りを先にぶつけると、子供は「本当のこと」を話せなくなります。まず理由を聞くことが、問題解決の第一歩です。",quote:"「怒る前に聞く」——この順番が子供との信頼を守ります。",sum:{me:"「なぜ？」という心配・悲しみが「怒り」になった",child:"言えなかった事情や困りごとがあった可能性"}}
+  ]},
+  school:{title:"🌙 夜更かし・学校に行かない",steps:[
+    {type:"situation",text:"子供が夜中の2時まで起きていました。翌朝、「頭が痛い」「気分が悪い」と言って学校を休もうとしています。これで3回目です。先生からも連絡が来ています。"},
+    {type:"choice",q:"このとき、頭の中をよぎる考えはどれですか？",choices:[
+      {t:"「また？いい加減にして！ちゃんと行きなさい！」",k:"force"},
+      {t:"「このまま不登校になったらどうしよう」と不安になる",k:"worry"},
+      {t:"「本当に具合が悪いのか、サボりなのか」と疑う",k:"doubt"},
+      {t:"「何か辛いことがあるのかな」と思う",k:"wonder"}
+    ],fb:{force:"行かせなければという責任感がありますね。でもその焦りの根っこにある感情は？",worry:"不安を感じているんですね。その不安、もう少し詳しく見てみましょう。",doubt:"疑ってしまうのも自然な反応です。でも疑いの前に何かできることがあるかもしれません。",wonder:"子供の内側を気にしているんですね。その直感は大切です。"}},
+    {type:"anger_check",q:"今のあなたの不安・焦り・怒りの強さは？",hint:"学校に行かないことへの怒りは、「この子の将来が心配」という深い愛情から来ています。"},
+    {type:"dkng",pre:"「また行かないの！」という言葉の裏に、本当は何があるでしょう。\n怒怨根源の術で、自分の怒りの奥をのぞいてみましょう。"},
+    {type:"reveal",self:{emotion:"😰",name:"不安・心配・自責",detail:"「学校で何かあったのでは」「このまま引きこもりになったら」「眠れない理由がある？」「私の育て方が悪かったのか」——これらが怒りや焦りの正体です。"},child:{emotion:"😔",name:"言葉にならない辛さ",detail:"「学校に行けない理由がある」「体が重くて動けない」「夜眠れないのには理由がある」——行けないのは「サボり」ではなく、子供なりの限界のサインかもしれません。"}},
+    {type:"alt",label:"「行きなさい」の代わりに",lines:["「今日はどんな気持ち？体じゃなくて、心の方は？」","「学校で何か気になってることある？」","「一緒にご飯食べながら話そうか」"],note:"不登校のサインに早く気づくには、怒る前に「聞く」姿勢が大切です。怒りは子供の口を閉じさせます。"},
+    {type:"insight",title:"今日の気づき",body:"「行きなさい」という怒りの奥にあったのは、「この子の将来が心配」「何か辛いことがあるのでは」という深い愛情でした。\n\n不登校のサインは、子供が出すSOSです。怒りよりも「何があったの？」という言葉が、子供の心を開きます。",quote:"怒りの奥にある「心配」を、言葉にして伝えてみましょう。",sum:{me:"将来・体・心への不安と自責が「怒り・焦り」になった",child:"言葉にならない辛さや限界のサインを出していた"}}
+  ]},
+  sns:{title:"📱 SNSで知らない人とやり取り",steps:[
+    {type:"situation",text:"子供のスマホに見知らぬ人からのメッセージが来ているのを偶然見ました。どうやら数週間前から毎日やり取りしているようです。「誰なの？」と聞くと「友達」と言いますが、実際に会ったことはないようです。"},
+    {type:"choice",q:"あなたはまず何をしましたか、またはしそうですか？",choices:[
+      {t:"「見せなさい！ダメだと言ったでしょ！」とスマホを取り上げる",k:"take"},
+      {t:"「その人のこと、どこで知り合ったの？」と聞く",k:"ask"},
+      {t:"最悪のケースが頭をよぎって、強い恐怖を感じた",k:"fear"},
+      {t:"まず黙って状況を把握しようとした",k:"observe"}
+    ],fb:{take:"守りたいという気持ちが行動に出ましたね。でも取り上げる前に、もう少し知れることがあります。",ask:"聞こうとしたんですね。その「なぜ知り合ったの？」という疑問の根っこにある感情は？",fear:"怖さを感じるのは、子供を守りたいという本能です。その恐れを怒りに変える前に、何ができるか考えてみましょう。",observe:"まず状況を見ようとした。冷静ですね。でも、その中で何を感じていましたか？"}},
+    {type:"anger_check",q:"今のあなたの恐れ・怒りの強さは？",hint:"この怒りや恐れは、子供を危険から守りたいという愛情の裏返しです。"},
+    {type:"dkng",pre:"「誰と話してるの！ダメって言ったでしょ！」\nその言葉の裏にある本当の感情を、見てみましょう。"},
+    {type:"reveal",self:{emotion:"🛡",name:"恐れ・保護の愛情",detail:"「騙されないか」「個人情報を取られないか」「会いに行かされないか」「傷つけられないか」——怒りの正体は「全力で守りたい」という親の本能です。"},child:{emotion:"🤝",name:"つながりを求めている",detail:"「話せる相手がいる」「認めてもらえる」「現実の友人関係に何か困っているかも」——オンラインの人と深くつながる背景に、何かあるかもしれません。"}},
+    {type:"alt",label:"スマホを取り上げる前に試せること",lines:["「どんな人なの？どこで知り合ったか教えてくれる？」","「その人と会ったことはある？会う予定はある？」","「インターネットで知り合った人には気をつけてほしい理由があって——一緒に話せる？」"],note:"スマホを取り上げると信頼関係が壊れ、子供は隠れてやり取りするようになります。会話できる関係を保つことが安全につながります。"},
+    {type:"insight",title:"今日の気づき",body:"「見せなさい！」という怒りの奥にあったのは「この子を危険から守りたい」という強い愛情でした。\n\n怒りよりも「心配している」という言葉の方が、子供は聞いてくれます。オンラインの危険を一緒に学ぶ機会にできるかもしれません。",quote:"「ダメ」より「心配している」——同じ気持ちも言い方で伝わり方が変わります。",sum:{me:"危険から守りたいという「恐れと愛情」が「怒り」になった",child:"つながりを求めている、現実の関係に何かあるかも"}}
+  ]},
+  grades:{title:"📚 成績が悪いのに夢だけ大きい",steps:[
+    {type:"situation",text:"子供はいつも「医者になりたい」と言っています。でも成績はどんどん下がっています。遊んでばかりいて、勉強している姿をほとんど見ません。今日届いた成績表を見たとき、胸がドキドキして苦しくなりました。"},
+    {type:"choice",q:"成績表を見た瞬間、あなたの中で何が起きましたか？",choices:[
+      {t:"「口だけで行動しない——また怒ってしまいそう」",k:"angry"},
+      {t:"「このままでは間に合わなくなる——焦りと恐怖を感じた」",k:"panic"},
+      {t:"「胸がどきどきした、体に症状が出るほど心配している」",k:"physical"},
+      {t:"「夢を諦めさせたくない、でもどうすれば——途方に暮れた」",k:"lost"}
+    ],fb:{angry:"行動が伴わないことへの怒りは自然です。でもその怒りの根っこにある感情を見てみましょう。",panic:"「間に合わなくなる」という焦り——それはどこから来ているのでしょう？",physical:"体に症状が出るほど心配している。それはどれだけ子供の未来を願っているかのあらわれです。",lost:"途方に暮れている——その中にある「夢を叶えさせてあげたい」という思いを大切にしましょう。"}},
+    {type:"anger_check",q:"今のあなたの焦り・不安・怒りの強さは？",hint:"体に症状が出るほどの心配——それはそれだけ深く子供の将来を思っているということです。"},
+    {type:"dkng",pre:"「なんで勉強しないの！口だけじゃない！」\nその言葉の奥に、本当は何があるでしょう。\n怒怨根源の術で、自分の気持ちの根っこを見てみましょう。"},
+    {type:"reveal",self:{emotion:"💗",name:"夢を叶えてほしいという愛情",detail:"「夢を諦めてほしくない」「間に合ってほしい」「自分で気づいてほしい」「うまく助けられない自分への焦り」——怒りや動悸の正体は、深い愛情と不安でした。"},child:{emotion:"🎯",name:"夢と現実のギャップに戸惑い",detail:"「医者になりたいのは本当」「でも勉強の始め方がわからない」「できないと思い込んでいる」「行動できない理由が自分でもわからない」——夢と行動のギャップに、子供自身も苦しんでいるかもしれません。"}},
+    {type:"alt",label:"「また勉強しない」の代わりに",lines:["「医者になりたいって気持ち、今も本気？一緒に話してみよう」","「成績表、正直しんどかった。あなたの夢、諦めてほしくないから」","「今日から何か一つ変えるとしたら、何だと思う？」"],note:"夢を否定せずに、「あなたの夢を応援したい、だから心配している」という言葉が子供の心に届きます。"},
+    {type:"insight",title:"今日の気づき",body:"成績表を見て動悸がしたのは、子供の夢を叶えさせてあげたいという深い愛情の裏返しでした。\n\n怒りや批判は、子供をさらに動けなくさせることがあります。「夢を応援したい、だから心配している」と伝えることで、子供は動くきっかけを見つけられるかもしれません。",quote:"体に出るほどの心配は、それだけの愛情のあらわれです。",sum:{me:"夢を叶えてほしいという愛情が「怒り・動悸」になった",child:"夢と行動のギャップに自分でも苦しんでいるかもしれない"}}
+  ]}
+};
+
+let cur=null,step=0,lastFb=null,lastAnger=70,curId=null;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function startScenario(id){curId=id;cur=SC[id];step=0;lastFb=null;lastAnger=70;document.getElementById('game-title-bar').textContent=cur.title;renderStep();showScreen('game-screen');}
+function replayCurrent(){startScenario(curId);}
+function setProgress(){document.getElementById('progress-fill').style.width=Math.round((step/Math.max(1,cur.steps.length-1))*100)+'%';}
+
+function renderStep(){
+  setProgress();
+  const area=document.getElementById('scene-area');area.innerHTML='';
+  const s=cur.steps[step];
+  ({situation:renderSituation,choice:renderChoice,anger_check:renderMeter,dkng:renderDkng,reveal:renderReveal,alt:renderAlt,insight:renderInsight})[s.type](area,s);
+}
+
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}
+function nextBtn(label,fn){const b=el('button','btn-primary',label||'つぎへ →');b.onclick=fn||nextStep;return b;}
+function nextStep(){lastFb=null;step++;if(step>=cur.steps.length){showScreen('select-screen');return;}renderStep();document.getElementById('game-screen').scrollTo(0,0);}
+
+function renderSituation(a,s){
+  a.appendChild(el('div','situation-box',`<div class="situation-label">📍 シナリオ</div><div class="situation-text">${s.text}</div>`));
+  a.appendChild(nextBtn('この場面をはじめる →'));
+}
+function renderChoice(a,s){
+  const p=el('div','prompt-box');
+  p.innerHTML=`<div class="prompt-q">${s.q}</div>`;
+  if(lastFb){
+    p.appendChild(el('div','feedback-box',`<div class="feedback-nyaro">🐱 ニャロー</div><div class="feedback-text">${lastFb}</div>`));
+    p.appendChild(nextBtn('つぎへ →'));
+  }else{
+    const cl=el('div','choices-list');
+    s.choices.forEach(c=>{const b=el('button','choice-btn',c.t);b.onclick=()=>{lastFb=s.fb[c.k];renderStep();};cl.appendChild(b);});
+    p.appendChild(cl);
+  }
+  a.appendChild(p);
+}
+function renderMeter(a,s){
+  const b=el('div','meter-box');
+  b.innerHTML=`<div class="meter-q">${s.q}</div><div class="meter-track"><div class="meter-fill" id="mf" style="width:${lastAnger}%"></div></div>`;
+  const sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=100;sl.value=lastAnger;
+  const h=el('div','meter-hint',lastAnger>70?'かなり強い感情があります':lastAnger>40?'中程度の感情があります':'比較的落ち着いています');
+  sl.oninput=()=>{lastAnger=+sl.value;document.getElementById('mf').style.width=lastAnger+'%';h.textContent=lastAnger>70?'かなり強い感情があります':lastAnger>40?'中程度の感情があります':'比較的落ち着いています';};
+  b.appendChild(sl);b.appendChild(h);b.appendChild(el('div','meter-note',s.hint));
+  a.appendChild(b);a.appendChild(nextBtn('確認できました →'));
+}
+function renderDkng(a,s){
+  const d=el('div','dkng-section');
+  d.appendChild(el('div','dkng-pre',s.pre.replace(/\n/g,'<br>')));
+  const btn=el('button','dkng-btn','怒怨根源！');
+  btn.onclick=()=>{const f=document.getElementById('flash');f.classList.add('show');setTimeout(()=>{f.classList.remove('show');nextStep();},1100);};
+  d.appendChild(btn);a.appendChild(d);
+}
+function renderReveal(a,s){
+  a.innerHTML=`
+    <div class="dual-reveal">
+      <div class="reveal-pov self">
+        <div class="pov-label self">🪞 あなたの怒りの正体</div>
+        <div class="pov-emotion-row"><div class="pov-big-emotion">${s.self.emotion}</div><div class="pov-emotion-name">${s.self.name}</div></div>
+        <div class="pov-detail">${s.self.detail}</div>
+      </div>
+      <div class="reveal-pov child">
+        <div class="pov-label child">👦 子供の気持ち（想像してみて）</div>
+        <div class="pov-emotion-row"><div class="pov-big-emotion">${s.child.emotion}</div><div class="pov-emotion-name">${s.child.name}</div></div>
+        <div class="pov-detail">${s.child.detail}</div>
+      </div>
+    </div>`;
+  a.appendChild(nextBtn('両方見えました →'));
+}
+function renderAlt(a,s){
+  const b=el('div','alt-box');
+  b.innerHTML=`<div class="alt-label">💬 ${s.label}</div>`;
+  s.lines.forEach(l=>b.appendChild(el('div','alt-bubble',l)));
+  b.appendChild(el('div','alt-note',s.note));
+  a.appendChild(b);a.appendChild(nextBtn('気づきをまとめる ✨'));
+}
+function renderInsight(a,s){
+  a.appendChild(el('div','insight-card',`<div class="insight-star">💡</div><div class="insight-title">${s.title}</div><div class="insight-body">${s.body.replace(/\n/g,'<br>')}</div><div class="insight-quote">${s.quote}</div>`));
+  a.appendChild(nextBtn('まとめを見る ✨',()=>showSummary(s.sum)));
+}
+function showSummary(sum){
+  document.getElementById('sum-scname').textContent=cur.title;
+  document.getElementById('sum-cards').innerHTML=`
+    <div class="sum-card"><div class="sum-emoji">🪞</div><div><div class="sum-label">あなたの怒りの正体</div><div class="sum-text">${sum.me}</div></div></div>
+    <div class="sum-card"><div class="sum-emoji">👦</div><div><div class="sum-label">子供の側にあったかもしれないこと</div><div class="sum-text">${sum.child}</div></div></div>`;
+  document.getElementById('sum-final-text').innerHTML=`怒りは、愛情が形を変えたものです。<br><br>「心配している」という気持ちをそのまま言葉にするだけで、子供との関係は変わりはじめます。<br><br><strong>🐱 ニャローより</strong>`;
+  showScreen('summary-screen');
+}
+</script>
+</body>
+</html>
